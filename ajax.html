@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        <div id="divnako">
+            <button id="btn">click me to get the data</button>
+        </div>
+
+        <form id="div2">
+            <input type="text" id="name">
+            <input type="text" id="age">
+            <input type="text" id ="course">
+
+            <button type="submit" id="btn-2"> submit</button>
+            <p id="message"></p>
+
+        </form>
+
+        
+    
+    <script>
+        async function loadUser() {
+            try {
+                    const response = await fetch("/user.json");
+
+                    if (!response.ok) {
+                        throw new Error("Something's wrong");
+                        }
+
+                    const data = await response.json();
+                        console.log(data);
+
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+ 
+     
+
+        document.getElementById("div2").addEventListener('submit' , async function AddUser(event) {
+            event.preventDefault()
+
+
+            const nameInput = document.getElementById("name");
+            const ageInput = document.getElementById("age");
+            const courseInput = document.getElementById("course");
+            const message = document.getElementById("message");
+
+            const name = nameInput.value.trim();
+            const age = ageInput.value.trim();
+            const course = courseInput.value.trim();
+            
+
+            if(!name || !age || !course){
+                message.textContent = "fulfill the input box"
+                return;
+            }
+
+
+            try {
+                const response = await fetch("http://localhost:3000/user" , {
+                    method: 'POST' ,
+                    headers: {
+                        'content-Type' : 'application/json'
+                    } ,
+                    body : JSON.stringify({name: name , age: age , course: course})
+                })
+
+                if(!response.ok){
+                    throw new Error(`HTTP error : ${response.status}`)
+
+                }
+
+                const data = await response.json()
+                message.textContent = `User "${data.data.name}" added successfully`
+                nameInput.value = ''
+                ageInput.value = ''
+                courseInput.value = ''
+
+            } catch (error) {
+                message.textContent = 'fail to save'
+                console.log(error.message)
+            }
+            
+        });
+
+     
+    </script>
+    
+</body>
+</html>
